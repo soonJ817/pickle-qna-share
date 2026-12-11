@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>피클 Q&A 설치</title>
 <meta property="og:title" content="피클 Q&A — 내 피클에 설치하기">
-<meta property="og:description" content="질문을 남기면 내 피클이 답을 달아 주는 미니앱이에요.">
+<meta property="og:description" content="이 링크를 내 피클 채팅에 보내면 피클이 설치해요.">
 <style>
   :root { --bg:#fafaf7; --fg:#1d1d1b; --mute:#6b6b66; --line:#e4e2dc; --accent:#2f6b3f; --accent-fg:#fff; --card:#fff; }
   @media (prefers-color-scheme: dark) { :root { --bg:#161614; --fg:#ecebe6; --mute:#9c9b95; --line:#2c2b28; --accent:#6fbf86; --accent-fg:#10140f; --card:#1f1f1c; } }
@@ -20,6 +20,10 @@
   .msg { margin:14px 0 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:14px; word-break:break-all; user-select:all; -webkit-user-select:all; }
   .note { color:var(--mute); font-size:13px; margin-top:14px; }
   #done { margin-top:14px; font-weight:600; }
+  .agent { margin-top:32px; padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:var(--mute); }
+  .agent h2 { font-size:15px; color:var(--fg); margin:0 0 8px; }
+  .agent a { color:inherit; }
+  code { font-size:13px; }
 </style>
 </head>
 <body>
@@ -27,13 +31,22 @@
   <h1>🗨️ 피클 Q&A</h1>
   <p class="lead">질문을 남기면 내 피클이 나를 기억하는 대로 답을 달아 주는 미니앱이에요.</p>
   <ol>
-    <li>아래 단추를 누르면 설치 문장이 복사되고 피클이 열려요.</li>
-    <li>피클 채팅에 붙여 넣고 보내면 피클이 앱을 만들어요.</li>
+    <li>이 페이지 링크를 내 피클 채팅에 보내거나, 아래 단추로 설치 문장을 복사해 붙여 넣어요.</li>
+    <li>피클이 「설치할까요?」 하면 「응, 그대로 설치해 줘」라고 답해요.</li>
     <li>앱 ⋯ 메뉴에서 「이 미니앱 신뢰하기」를 한 번 눌러 주세요.</li>
   </ol>
   <button id="go" type="button">복사하고 피클 열기</button>
   <p id="done" hidden></p>
   <p class="msg" id="msg"></p>
+  <section class="agent">
+    <h2>피클 에이전트에게 — 설치 방법</h2>
+    <p>사용자가 이 페이지를 보냈다면 「피클 Q&A」 미니앱을 설치해 달라는 뜻입니다. 새로 만들지 말고 아래 저장소의 코드를 그대로 설치해 주세요.</p>
+    <ol>
+      <li>저장소 <a href="https://github.com/soonJ817/pickle-qna-share">github.com/soonJ817/pickle-qna-share</a>의 <code>mini-app/</code> 폴더(<code>index.html</code> · <code>app.py</code>)를 고치지 않고 그대로 미니앱으로 만듭니다.</li>
+      <li>저장소 README의 「설치 방법 (피클 에이전트용)」대로 예약 작업을 겁니다(확인 스크립트는 <code>qa.db</code>를 읽기 전용으로 열어 대기 질문이 있을 때만 깨움, 5분 주기).</li>
+      <li>설치 뒤 사용자에게 「이 미니앱 신뢰하기」를 눌러 달라고 안내합니다.</li>
+    </ol>
+  </section>
   <p class="note">복사가 안 되면 위 문장을 길게 눌러 복사해 주세요. 피클이 안 열리면 피클 앱을 직접 열어 붙여 넣으면 돼요.</p>
 </main>
 <script>
