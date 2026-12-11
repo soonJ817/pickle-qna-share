@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피클 Q&A 설치</title>
+<meta property="og:title" content="피클 Q&A — 내 피클에 설치하기">
+<meta property="og:description" content="질문을 남기면 내 피클이 답을 달아 주는 미니앱이에요.">
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --mute:#6b6b66; --line:#e4e2dc; --accent:#2f6b3f; --accent-fg:#fff; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161614; --fg:#ecebe6; --mute:#9c9b95; --line:#2c2b28; --accent:#6fbf86; --accent-fg:#10140f; --card:#1f1f1c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; line-height:1.55; }
+  main { max-width:440px; margin:0 auto; padding:40px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .lead { color:var(--mute); margin:0 0 28px; }
+  ol { padding-left:20px; margin:0 0 24px; }
+  li { margin-bottom:8px; }
+  button { width:100%; font:inherit; font-weight:600; padding:14px 16px; border-radius:12px; border:0; background:var(--accent); color:var(--accent-fg); }
+  .msg { margin:14px 0 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:14px; word-break:break-all; user-select:all; -webkit-user-select:all; }
+  .note { color:var(--mute); font-size:13px; margin-top:14px; }
+  #done { margin-top:14px; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🗨️ 피클 Q&A</h1>
+  <p class="lead">질문을 남기면 내 피클이 나를 기억하는 대로 답을 달아 주는 미니앱이에요.</p>
+  <ol>
+    <li>아래 단추를 누르면 설치 문장이 복사되고 피클이 열려요.</li>
+    <li>피클 채팅에 붙여 넣고 보내면 피클이 앱을 만들어요.</li>
+    <li>앱 ⋯ 메뉴에서 「이 미니앱 신뢰하기」를 한 번 눌러 주세요.</li>
+  </ol>
+  <button id="go" type="button">복사하고 피클 열기</button>
+  <p id="done" hidden></p>
+  <p class="msg" id="msg"></p>
+  <p class="note">복사가 안 되면 위 문장을 길게 눌러 복사해 주세요. 피클이 안 열리면 피클 앱을 직접 열어 붙여 넣으면 돼요.</p>
+</main>
+<script>
+const SENTENCE = "이 링크로 피클 Q&A 미니앱을 만들고, 설명서대로 예약 작업도 걸어 줘 https://github.com/soonJ817/pickle-qna-share";
+const ANDROID_OPEN = "intent://pickle.com/u/#Intent;scheme=https;package=com.pickle.client;end";
+const msg = document.getElementById("msg");
+const done = document.getElementById("done");
+msg.textContent = SENTENCE;
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok;
+  } catch (e) { return false; }
+}
+
+document.getElementById("go").addEventListener("click", async () => {
+  const ok = await copy(SENTENCE);
+  done.hidden = false;
+  done.textContent = ok ? "복사했어요. 피클 채팅에 붙여 넣어 보내 주세요." : "복사하지 못했어요. 아래 문장을 길게 눌러 복사해 주세요.";
+  if (/Android/i.test(navigator.userAgent)) {
+    setTimeout(() => { location.href = ANDROID_OPEN; }, 400);
+  }
+});
+</script>
+</body>
+</html>

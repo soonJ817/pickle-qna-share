@@ -310,6 +310,8 @@
       font-size: 14px;
       color: var(--muted);
     }
+    .share-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .share-link { width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -317,6 +319,11 @@
     <header>
       <h1>피클 Q&amp;A</h1>
       <p class="sub">질문을 남기면 피클이 답을 채워요. 답이 오면 이 화면에 바로 나타납니다. 급하면 <strong>⚡ 바로 답 받기</strong>를 누르세요.</p>
+      <div class="share-row">
+        <button id="shareBtn" class="chip" type="button">🔗 다른 사람에게 공유</button>
+        <span id="shareNote" class="photo-note" hidden></span>
+      </div>
+      <input id="shareLink" class="share-link" readonly hidden value="https://soonj817.github.io/pickle-qna-share/">
     </header>
 
     <section class="composer">
@@ -653,6 +660,31 @@
       inputEl.value = chip.dataset.q || "";
       sessionStorage.setItem(DRAFT_KEY, inputEl.value);
       inputEl.focus();
+    });
+
+    // 공유: 휴대폰 공유 창 → 안 되면 복사 → 그래도 안 되면 링크를 보여 길게 눌러 복사
+    const SHARE_URL = "https://soonj817.github.io/pickle-qna-share/";
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const note = document.getElementById("shareNote");
+      const box = document.getElementById("shareLink");
+      note.hidden = false;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "피클 Q&A", text: "질문하면 내 피클이 답해 주는 미니앱이에요. 눌러서 설치해 보세요.", url: SHARE_URL });
+          note.textContent = "공유 창을 열었어요.";
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") { note.textContent = ""; return; }
+      }
+      try {
+        await navigator.clipboard.writeText(SHARE_URL);
+        note.textContent = "링크를 복사했어요. 카카오톡에 붙여 넣어 보내 주세요.";
+        return;
+      } catch (e) {}
+      box.hidden = false;
+      box.focus(); box.select();
+      note.textContent = "아래 링크를 길게 눌러 복사해 주세요.";
     });
 
     askBtn.addEventListener("click", ask);

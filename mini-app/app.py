@@ -18,7 +18,7 @@ from flask import Flask, g, jsonify, request, send_from_directory
 
 app = Flask(__name__)
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 DATA_DIR = os.environ.get("DATA_DIR", ".")
 DB_PATH = os.path.join(DATA_DIR, "qa.db")
 KST = timezone(timedelta(hours=9))
