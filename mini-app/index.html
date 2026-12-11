@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>피클 Q&amp;A</title>
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --card: #ffffff;
+      --soft: #efebe6;
+      --line: #e3ddd6;
+      --text: #1b1a18;
+      --muted: #857c72;
+      --accent: #e0433a;
+      --accent-soft: #fdecea;
+      --accent-text: #ffffff;
+      --wait: #b26b00;
+      --wait-soft: #fdf1dd;
+      --done: #1f7a5a;
+      --done-soft: #e7f4ee;
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12100e;
+        --card: #1c1917;
+        --soft: #262220;
+        --line: #322c28;
+        --text: #f4efea;
+        --muted: #a1968c;
+        --accent: #f4675c;
+        --accent-soft: #33201e;
+        --accent-text: #1a0f0d;
+        --wait: #f0b45c;
+        --wait-soft: #2e2416;
+        --done: #6fd3ac;
+        --done-soft: #16302a;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 22px 16px calc(40px + env(safe-area-inset-bottom));
+    }
+    header { margin-bottom: 18px; }
+    h1 {
+      margin: 0 0 6px;
+      font-family: Jua, Pretendard, sans-serif;
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .composer {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(60, 40, 20, 0.06);
+    }
+    textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+      background: var(--soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.55;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .hint {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .ask {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .ask:active { transform: scale(0.97); }
+    .ask[disabled] { opacity: 0.55; cursor: default; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .chip:active { transform: scale(0.97); border-color: var(--accent); }
+    .express-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 4px 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .express-note { color: var(--muted); }
+    .photo-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .photo-note {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+    .photo-preview {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .photo-preview img {
+      display: block;
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .photo-remove {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .q-photo {
+      margin-top: 10px;
+    }
+    .q-photo img {
+      display: block;
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .express {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed currentColor;
+      padding-bottom: 1px;
+    }
+    .list-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 2px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .qa-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px 16px 16px;
+      animation: rise 0.22s ease both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .qa-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge.wait { background: var(--wait-soft); color: var(--wait); }
+    .badge.done { background: var(--done-soft); color: var(--done); }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    .time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .del {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .del:active { background: var(--soft); }
+    .q-box {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .a-box {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--line);
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .a-box.waiting { color: var(--muted); font-style: italic; }
+    .a-box::before {
+      content: "답변";
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-style: normal;
+    }
+    .empty {
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 30px 16px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>피클 Q&amp;A</h1>
+      <p class="sub">질문을 남기면 피클이 답을 채워요. 답이 오면 이 화면에 바로 나타납니다. 급하면 <strong>⚡ 바로 답 받기</strong>를 누르세요.</p>
+    </header>
+
+    <section class="composer">
+      <textarea id="questionInput" placeholder="궁금한 걸 편하게 적어 주세요."></textarea>
+      <div class="row">
+        <span id="saveHint" class="hint">보내면 구름이가 답을 달아 이 목록에 붙여 줘요.</span>
+        <button id="askBtn" class="ask" type="button">피클에게 묻기</button>
+      </div>
+      <div class="chips" id="quickChips">
+        <button class="chip" type="button" data-q="네가 기억하고 있는 내 정보를 요약해 줘.">내 기억</button>
+      </div>
+      <div class="photo-row">
+        <button id="photoBtn" class="chip" type="button">📷 사진 첨부</button>
+        <span id="photoNote" class="photo-note">사진은 이 버튼으로 열어 고르는 방식이에요. 따로 승인 창은 없습니다.</span>
+        <div id="photoPreview" class="photo-preview" hidden>
+          <img id="photoImg" alt="첨부한 사진" />
+          <button id="photoRemove" class="photo-remove" type="button" aria-label="첨부한 사진 빼기">×</button>
+        </div>
+        <input id="photoInput" type="file" accept="image/*" hidden />
+      </div>
+      <div class="express-row">
+        <span class="express-note">피클 확인 창에서 한 번 더 눌러야 해요.</span>
+        <a id="expressLink" class="express" href="prompt:피클 Q&amp;A 미니앱에 방금 올린 질문에 지금 바로 답해 주세요.">⚡ 바로 답 받기</a>
+      </div>
+    </section>
+
+    <div class="list-head">
+      <span>질문 · 답변</span>
+      <span id="countLabel">0건</span>
+    </div>
+    <div id="qaList" class="qa-list"></div>
+
+  </div>
+
+  <script>
+    const DRAFT_KEY = "qa_draft_v2";
+    const POLL_MS = 2000;
+
+    const inputEl = document.getElementById("questionInput");
+    const askBtn = document.getElementById("askBtn");
+    const saveHint = document.getElementById("saveHint");
+    const qaListEl = document.getElementById("qaList");
+    const countLabel = document.getElementById("countLabel");
+    const photoBtn = document.getElementById("photoBtn");
+    const photoInput = document.getElementById("photoInput");
+    const photoNote = document.getElementById("photoNote");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoImg = document.getElementById("photoImg");
+    const photoRemove = document.getElementById("photoRemove");
+
+    let pendingPhoto = null;
+    const MAX_UPLOAD = 160 * 1024;
+
+    let items = [];
+    let busy = false;
+    let pollTimer = null;
+
+    const initial = (window.initialData && Array.isArray(window.initialData.items))
+      ? window.initialData.items
+      : [];
+    items = initial.slice();
+
+    const draft = sessionStorage.getItem(DRAFT_KEY);
+    if (draft) inputEl.value = draft;
+    inputEl.addEventListener("input", () => {
+      sessionStorage.setItem(DRAFT_KEY, inputEl.value);
+    });
+
+    // 기기 사진첩 권한을 따로 요청하는 API는 없다. 고를 때만 열리는 파일 선택기로 받고,
+    // 큰 사진은 올리기 전에 줄여서 앱 서버(전송 본문 한도)에 맞춘다.
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("decode_failed"));
+        };
+        img.src = url;
+      });
+    }
+
+    async function makeJpeg(file) {
+      const img = await loadImage(file);
+      let maxSide = 1200;
+      let quality = 0.82;
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (blob && blob.size <= MAX_UPLOAD) return blob;
+        if (quality > 0.45) {
+          quality -= 0.12;
+        } else {
+          maxSide = Math.round(maxSide * 0.75);
+        }
+      }
+      return null;
+    }
+
+    function clearPhoto() {
+      pendingPhoto = null;
+      photoPreview.hidden = true;
+      photoImg.removeAttribute("src");
+      photoNote.textContent = "사진은 이 버튼으로 열어 고르는 방식이에요. 따로 승인 창은 없습니다.";
+    }
+
+    photoBtn.addEventListener("click", () => photoInput.click());
+    photoRemove.addEventListener("click", clearPhoto);
+
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      photoInput.value = "";
+      if (!file) return;
+      photoNote.textContent = "사진 준비 중…";
+      try {
+        const blob = await makeJpeg(file);
+        if (!blob) {
+          photoNote.textContent = "사진이 너무 커요. 다른 사진으로 해 주세요.";
+          return;
+        }
+        const form = new FormData();
+        form.append("photo", blob, "photo.jpg");
+        const res = await fetch("api/photo", { method: "POST", body: form });
+        const data = await res.json();
+        if (data && data.ok) {
+          pendingPhoto = { id: data.id };
+          photoImg.src = `api/photo/${data.id}`;
+          photoPreview.hidden = false;
+          photoNote.textContent = `사진 첨부됨 · ${Math.round(data.bytes / 1024)}KB`;
+        } else {
+          photoNote.textContent =
+            data && data.error === "too_large" ? "사진이 너무 커요." : "사진을 올리지 못했어요.";
+        }
+      } catch (_) {
+        photoNote.textContent = "사진을 읽지 못했어요.";
+      }
+    });
+
+    function formatTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      if (sameDay) return `오늘 ${hh}:${mi}`;
+      return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hh}:${mi}`;
+    }
+
+    function render() {
+      const sorted = items.slice().sort((a, b) => (b.askedAt || "").localeCompare(a.askedAt || ""));
+      countLabel.textContent = `${sorted.length}건`;
+      qaListEl.innerHTML = "";
+
+      if (sorted.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "아직 질문이 없어요. 위에 적어 보세요!";
+        qaListEl.appendChild(empty);
+        return;
+      }
+
+      for (const item of sorted) {
+        const card = document.createElement("article");
+        card.className = "qa-card";
+
+        const top = document.createElement("div");
+        top.className = "qa-top";
+
+        const hasAnswer = Boolean(item.a && item.a.trim());
+        const badge = document.createElement("span");
+        badge.className = `badge ${hasAnswer ? "done" : "wait"}`;
+        if (!hasAnswer) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          badge.appendChild(dot);
+        }
+        badge.appendChild(document.createTextNode(hasAnswer ? "답변 완료" : "답 오는 중"));
+        top.appendChild(badge);
+
+        const time = document.createElement("span");
+        time.className = "time";
+        time.textContent = formatTime(item.askedAt);
+        top.appendChild(time);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del";
+        del.textContent = "삭제";
+        del.addEventListener("click", () => removeItem(item.id));
+        top.appendChild(del);
+
+        const qBox = document.createElement("div");
+        qBox.className = "q-box";
+        qBox.textContent = item.q;
+
+        const aBox = document.createElement("div");
+        aBox.className = `a-box${hasAnswer ? "" : " waiting"}`;
+        aBox.textContent = hasAnswer ? item.a : "구름이가 답을 쓰고 있어요…";
+
+        card.appendChild(top);
+        card.appendChild(qBox);
+        if (item.photo) {
+          const photoWrap = document.createElement("div");
+          photoWrap.className = "q-photo";
+          const photoEl = document.createElement("img");
+          photoEl.src = `api/photo/${item.photo}`;
+          photoEl.alt = "첨부한 사진";
+          photoEl.loading = "lazy";
+          photoWrap.appendChild(photoEl);
+          card.appendChild(photoWrap);
+        }
+        card.appendChild(aBox);
+        qaListEl.appendChild(card);
+      }
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("api/load", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          items = data.items;
+          render();
+        }
+      } catch (_) {}
+    }
+
+    function hasWaiting() {
+      return items.some((i) => !i.a || !i.a.trim());
+    }
+
+    function startPolling() {
+      if (pollTimer) return;
+      pollTimer = setInterval(() => {
+        if (document.visibilityState !== "visible") return;
+        if (!hasWaiting()) return;
+        refresh();
+      }, POLL_MS);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refresh();
+    });
+
+    async function ask() {
+      const text = inputEl.value.trim();
+      if ((!text && !pendingPhoto) || busy) {
+        if (!text && !pendingPhoto) {
+          saveHint.textContent = "질문이나 사진을 먼저 넣어 주세요.";
+          inputEl.focus();
+        }
+        return;
+      }
+      const question = text || "이 사진을 봐 주세요.";
+      busy = true;
+      askBtn.disabled = true;
+      saveHint.textContent = "보내는 중…";
+      try {
+        const res = await fetch("api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q: question, photo: pendingPhoto ? pendingPhoto.id : "" }),
+        });
+        const data = await res.json();
+        if (data && data.ok && data.item) {
+          items.push(data.item);
+          render();
+          inputEl.value = "";
+          clearPhoto();
+          sessionStorage.removeItem(DRAFT_KEY);
+          saveHint.textContent = "질문을 보냈어요! 답이 오면 여기에 바로 붙습니다.";
+          startPolling();
+        } else {
+          saveHint.textContent = "보내지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+        }
+      } catch (_) {
+        saveHint.textContent = "연결이 잠깐 끊겼어요. 다시 한 번 눌러 주세요.";
+      } finally {
+        busy = false;
+        askBtn.disabled = false;
+      }
+    }
+
+    async function removeItem(id) {
+      items = items.filter((i) => i.id !== id);
+      render();
+      try {
+        await fetch("api/remove", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+      } catch (_) {}
+    }
+
+    // 저장은 백그라운드로 하고, 확인 시트(prompt: 링크)는 그대로 열리게 둔다.
+    // 시트에서 보내면 구름이가 즉시 깨어나 방금 올라온 질문에 답한다.
+    const expressLink = document.getElementById("expressLink");
+    expressLink.addEventListener("click", () => {
+      const text = inputEl.value.trim();
+      if (!text && !pendingPhoto) return;
+      inputEl.value = "";
+      sessionStorage.removeItem(DRAFT_KEY);
+      fetch("api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q: text || "이 사진을 봐 주세요.", photo: pendingPhoto ? pendingPhoto.id : "" }),
+        keepalive: true,
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.item) {
+            items.push(data.item);
+            render();
+          }
+        })
+        .catch(() => {});
+    });
+
+    document.getElementById("quickChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      inputEl.value = chip.dataset.q || "";
+      sessionStorage.setItem(DRAFT_KEY, inputEl.value);
+      inputEl.focus();
+    });
+
+    askBtn.addEventListener("click", ask);
+    inputEl.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") ask();
+    });
+
+    render();
+    startPolling();
+    refresh();
+  </script>
+</body>
+</html>
