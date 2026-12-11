@@ -329,7 +329,7 @@
     <section class="composer">
       <textarea id="questionInput" placeholder="궁금한 걸 편하게 적어 주세요."></textarea>
       <div class="row">
-        <span id="saveHint" class="hint">보내면 구름이가 답을 달아 이 목록에 붙여 줘요.</span>
+        <span id="saveHint" class="hint">보내면 피클이 답을 달아 이 목록에 붙여 줘요.</span>
         <button id="askBtn" class="ask" type="button">피클에게 묻기</button>
       </div>
       <div class="chips" id="quickChips">
@@ -531,7 +531,7 @@
 
         const aBox = document.createElement("div");
         aBox.className = `a-box${hasAnswer ? "" : " waiting"}`;
-        aBox.textContent = hasAnswer ? item.a : "구름이가 답을 쓰고 있어요…";
+        aBox.textContent = hasAnswer ? item.a : "피클이 답을 쓰고 있어요…";
 
         card.appendChild(top);
         card.appendChild(qBox);
@@ -631,7 +631,7 @@
     }
 
     // 저장은 백그라운드로 하고, 확인 시트(prompt: 링크)는 그대로 열리게 둔다.
-    // 시트에서 보내면 구름이가 즉시 깨어나 방금 올라온 질문에 답한다.
+    // 시트에서 보내면 피클이 즉시 깨어나 방금 올라온 질문에 답한다.
     const expressLink = document.getElementById("expressLink");
     expressLink.addEventListener("click", () => {
       const text = inputEl.value.trim();
